@@ -115,7 +115,7 @@ Here is how to lookup the record with a primary key of `2`:
 
     if (view) {
         std::string_view userName = view->userName();
-        uint64_t primaryKey = view->primaryKey;
+        uint64_t primaryKey = view->primaryKeyId;
     } else {
         // not found
     }
