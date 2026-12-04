@@ -1,11 +1,11 @@
 // Insert methods
 
-[% FOREACH table IN tables.keys %]
+[% FOREACH table IN tables.keys.sort %]
 
 [% BLOCK indexManagementPrefix %]
     (void)v;
 
-    [% FOREACH index IN tables.$table.indices.keys.sort() %]
+    [% FOREACH index IN tables.$table.indices.keys.sort %]
         [% indexDef = tables.$table.indices.$index %]
         [% integer_index = indexDef.integer %]
         [% multi_index = indexDef.multi %]
@@ -44,7 +44,7 @@
 void _insertIndices_[% table %](lmdb::txn &txn, View_[% table %] &v) {
     [% PROCESS indexManagementPrefix %]
 
-    [% FOREACH index IN tables.$table.indices.keys.sort() %]
+    [% FOREACH index IN tables.$table.indices.keys.sort %]
         [% indexDef = tables.$table.indices.$index %]
         [% integer_index = indexDef.integer %]
         [% multi_index = indexDef.multi %]
@@ -72,7 +72,7 @@ void _insertIndices_[% table %](lmdb::txn &txn, View_[% table %] &v) {
 void _deleteIndices_[% table %](lmdb::txn &txn, View_[% table %] &v) {
     [% PROCESS indexManagementPrefix %]
 
-    [% FOREACH index IN tables.$table.indices.keys.sort() %]
+    [% FOREACH index IN tables.$table.indices.keys.sort %]
         [% indexDef = tables.$table.indices.$index %]
         [% integer_index = indexDef.integer %]
         [% multi_index = indexDef.multi %]
@@ -227,7 +227,7 @@ void reIndex_[% table %](lmdb::txn &txn, uint64_t primaryKeyId) {
 
 
 struct Indices_[% table %] {
-    [% FOREACH index IN tables.$table.indices.keys.sort() %]
+    [% FOREACH index IN tables.$table.indices.keys.sort %]
         [% indexDef = tables.$table.indices.$index %]
         [% integer_index = indexDef.integer %]
         [% multi_index = indexDef.multi %]
@@ -245,7 +245,7 @@ struct Indices_[% table %] getIndices_[% table %](View_[% table %] &v) {
 
     struct Indices_[% table %] _output;
 
-    [% FOREACH index IN tables.$table.indices.keys.sort() %]
+    [% FOREACH index IN tables.$table.indices.keys.sort %]
         [% indexDef = tables.$table.indices.$index %]
         [% integer_index = indexDef.integer %]
         [% multi_index = indexDef.multi %]

@@ -48,24 +48,24 @@ class environment {
 
     // Table definitions
 
-    [% FOREACH table IN tables.keys %]
+    [% FOREACH table IN tables.keys.sort %]
       lmdb::dbi dbi_[% table %];
 
-      [% FOREACH indexName IN tables.$table.indices.keys %]
+      [% FOREACH indexName IN tables.$table.indices.keys.sort %]
         lmdb::dbi dbi_[% table %]__[% indexName %];
       [% END %]
     [% END %]
 
-    [% FOREACH table IN tablesRaw.keys %]
+    [% FOREACH table IN tablesRaw.keys.sort %]
       lmdb::dbi dbi_[% table %];
     [% END %]
 
     lmdb::dbi lookupDbi(std::string_view name) {
         if (!envInited) throw hoytech::error("rasgueadb environment not yet opened");
 
-        [% FOREACH table IN tables.keys %]
+        [% FOREACH table IN tables.keys.sort %]
             if (name == "[% table %]") return dbi_[% table %];
-            [% FOREACH indexName IN tables.$table.indices.keys %]
+            [% FOREACH indexName IN tables.$table.indices.keys.sort %]
                 if (name == "[% table %]__[% indexName %]") return dbi_[% table %]__[% indexName %];
             [% END %]
         [% END %]
@@ -129,16 +129,16 @@ class environment {
 
         auto txn = txn_rw();
 
-        [% FOREACH table IN tables.keys %]
+        [% FOREACH table IN tables.keys.sort %]
           dbi_[% table %] = lmdb::dbi::open(txn, "rasgueadb_[% db %]__[% table %]", MDB_CREATE | MDB_INTEGERKEY);
 
-          [% FOREACH index IN tables.$table.indices.keys %]
+          [% FOREACH index IN tables.$table.indices.keys.sort %]
             dbi_[% table %]__[% index %] = lmdb::dbi::open(txn, "rasgueadb_[% db %]__[% table %]__[% index %]", MDB_CREATE | MDB_DUPSORT | MDB_INTEGERDUP | MDB_DUPFIXED [% IF tables.$table.indices.$index.integer %]| MDB_INTEGERKEY[% END %]);
             [% IF tables.$table.indices.$index.comparator %]dbi_[% table %]__[% index %].set_compare(txn, lmdb_comparator__[% tables.$table.indices.$index.comparator %]);[% END %]
           [% END %]
         [% END %]
 
-        [% FOREACH table IN tablesRaw.keys %]
+        [% FOREACH table IN tablesRaw.keys.sort %]
           dbi_[% table %] = lmdb::dbi::open(txn, "rasgueadb_[% db %]__[% table %]", MDB_CREATE | ([% tablesRaw.$table.flags || '0' %]));
         [% END %]
 

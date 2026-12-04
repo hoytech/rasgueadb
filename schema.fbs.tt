@@ -2,7 +2,7 @@
 
 namespace [% db %];
 
-[% FOREACH tableName IN tables.keys %]
+[% FOREACH tableName IN tables.keys.sort %]
   [% table = tables.$tableName %]
   [% NEXT IF table.opaque %]
   table [% tableName %] {

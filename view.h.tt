@@ -1,6 +1,6 @@
 // View methods
 
-[% FOREACH table IN tables.keys %]
+[% FOREACH table IN tables.keys.sort %]
 
 class View_[% table %] {
   public:

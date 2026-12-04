@@ -16,7 +16,7 @@ inline uint64_t count_index(lmdb::txn &txn, lmdb::dbi &indexDbi, uint64_t indexK
     return count_index(txn, indexDbi, lmdb::to_sv<uint64_t>(indexKey));
 }
 
-[% FOREACH table IN tables.keys %]
+[% FOREACH table IN tables.keys.sort %]
 
 inline std::optional<View_[% table %]> lookup_[% table %](lmdb::txn &txn, uint64_t primaryKey) {
     std::string_view buf;
@@ -32,7 +32,7 @@ inline std::optional<View_[% table %]> lookup_by_index_[% table %](lmdb::txn &tx
     return View_[% table %](lmdb::from_sv<uint64_t>(primaryKey), buf);
 }
 
-[% FOREACH indexName IN tables.$table.indices.keys %]
+[% FOREACH indexName IN tables.$table.indices.keys.sort %]
 [% indexDef = tables.$table.indices.$indexName %]
 
 inline std::optional<View_[% table %]> lookup_[% table %]__[% indexName %](lmdb::txn &txn, [% utils.index_name_to_type(indexDef) %] key) {

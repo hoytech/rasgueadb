@@ -185,7 +185,7 @@ inline void generic_foreachDup(lmdb::txn &txn, lmdb::dbi &tableDbi, lmdb::dbi &i
 
 
 
-[% FOREACH table IN tables.keys %]
+[% FOREACH table IN tables.keys.sort %]
 
 template<typename Callback>
 requires std::is_invocable_r_v<bool, Callback&, View_[% table %]&>
@@ -197,7 +197,7 @@ inline void foreach_[% table %](lmdb::txn &txn, Callback&& cb, bool reverse = fa
 }
 
 
-[% FOREACH indexName IN tables.$table.indices.keys.sort() %]
+[% FOREACH indexName IN tables.$table.indices.keys.sort %]
 [% indexDef = tables.$table.indices.$indexName %]
 
 template <typename Callback>
