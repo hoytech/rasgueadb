@@ -13,14 +13,12 @@ inline void generic_foreachRaw(lmdb::txn &txn, lmdb::dbi &dbi, Callback&& cb, bo
         if (reverse) {
             if (!cursor.get(k, v, MDB_SET_RANGE)) {
                 if (!cursor.get(k, v, MDB_LAST)) return;
-            } else {
-                if (k != *startingPoint) cursor.get(k, v, MDB_PREV);
+            } else if (k != *startingPoint) {
+                if (!cursor.get(k, v, MDB_PREV)) return;
             }
         } else {
             if (!cursor.get(k, v, MDB_SET_RANGE)) return;
         }
-
-        if (!cursor.get(k, v, MDB_SET_RANGE)) return;
     } else {
         if (!cursor.get(k, v, reverse ? MDB_LAST : MDB_FIRST)) return;
     }
