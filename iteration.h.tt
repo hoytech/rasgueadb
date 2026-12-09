@@ -102,9 +102,17 @@ inline void generic_foreachByIndex(lmdb::txn &txn, lmdb::dbi &tableDbi, lmdb::db
     if (startKey) {
         k = *startKey;
 
-        if (!cursorI.get(k, v, MDB_SET_RANGE)) return;
-
-        if (reverse && k != *startKey) cursorI.get(k, v, MDB_PREV);
+        if (reverse) {
+            if (cursorI.get(k, v, MDB_SET)) {
+                if (!cursorI.get(k, v, MDB_LAST_DUP)) return;
+            } else if (cursorI.get(k, v, MDB_SET_RANGE)) {
+                if (!cursorI.get(k, v, MDB_PREV)) return;
+            } else {
+                if (!cursorI.get(k, v, MDB_LAST)) return;
+            }
+        } else {
+            if (!cursorI.get(k, v, MDB_SET_RANGE)) return;
+        }
     } else if (indexKey) {
         k = *indexKey;
         if (!cursorI.get(k, v, MDB_SET)) return;
