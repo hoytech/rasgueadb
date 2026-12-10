@@ -157,6 +157,8 @@ If you use the C++20 way with [designated initialisers](https://en.cppreference.
 
 As with insert, an update can fail with an exception if it causes a unique constraint to be violated.
 
+**Important**: With LMDB, any write operation (including an update) will invalidate all pointers into the DB's mmap. This includes views, with the exception of `primaryKeyId` (since this is stored in the view memory, not LMDB's mmap). For this reason, if you are going to perform many updates, you should either read a new view immediately before each update, or build your updates before performing any writes (copying all relevant data out of the view) and then perform a batch update at the end. In some cases, cursors are also invalidated after a write, so you should not perform updates in a loop either (batch them ahead of time too).
+
 
 ## Delete
 
@@ -164,8 +166,7 @@ To delete a record, you need its primary key, which you can retrieve from a view
 
     env.delete_User(txn, view->primaryKeyId);
 
-
-## Unique
+**Important**: The same restriction on invalidating views and cursors mentioned in the previous section also applies to deletes. If you are going to delete many records, typically you will loop over the records you wish to delete, pushing their `primaryKeyId`s onto a vector, and then perform a series of `delete_XYZ()` calls at the end (outside the loop).
 
 
 ## Lookup by index
