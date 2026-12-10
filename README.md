@@ -72,6 +72,27 @@ After compiling the schema, here is an example program that shows how to use the
         return 0;
     }
 
+## Indices
+
+To indicate a field should be indexed, use the `index` key in the field definition. Set it to `true` for a regular index:
+
+        fields:
+          - name: userLastName
+            type: string
+            index: true
+
+By default, multiple records can have duplicate values for an indexed field, and in the index these duplicates are sorted by primary key. If you wish to prevent this, then a `unique` modifier can be specified on an index:
+
+        fields:
+          - name: userName
+            type: string
+            index:
+              unique: true
+
+When you insert or update a record it will check that no other records have the same value for this index. If there are, then exception will be thrown.
+
+Note: Records with default values for an indexed field (`0` for an integer, and `""` for a string) are *not* included in the index.
+
 ## Insert
 
 Insert a new record:
@@ -145,18 +166,6 @@ To delete a record, you need its primary key, which you can retrieve from a view
 
 
 ## Unique
-
-By default, multiple records can have duplicate values for an indexed field, and in the index these duplicates are sorted by primary key.
-
-If you wish to prevent this, then a `unique` modifier can be specified on an index:
-
-        fields:
-          - name: userName
-            type: string
-            index:
-              unique: true
-
-When you insert or update a record it will check that no other records have the same value for this index. If there are, then exception will be thrown.
 
 
 ## Lookup by index
@@ -324,8 +333,27 @@ The section `tablesRaw` can be used to add DBIs that will be created when instan
 In your application code, the DBI will be available at `env.dbi_MyRawTable`.
 
 
+## Internals
+
+Each table and each index get a DB inside LMDB. Tables use LMDB DB names according to the following layout:
+
+    rasgueadb_<DB>__<Table>
+
+And indices use the following:
+
+    rasgueadb_<DB>__<Table>__<Index>
+
+For example, the tables from the synopsis above are:
+
+    rasgueadb_example__User
+    rasgueadb_example__User__userName
+    rasgueadb_example__User__created
+
+The double underscore is used as a "namespace" separator, so you are not allowed to use `__` in your table of index names.
+
+
 ## Author and Copyright
 
-RasgueaDB © 2021-2023 Doug Hoyte.
+RasgueaDB © 2021-2026 Doug Hoyte.
 
 MIT license. See the LICENSE file.
