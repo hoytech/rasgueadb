@@ -62,6 +62,42 @@ struct ParsedKey_StringUint64 {
     }
 };
 
+// Uint64String
+
+inline int lmdb_comparator__Uint64String(const MDB_val *a, const MDB_val *b) {
+    if (a->mv_size < 8 || b->mv_size < 8) throw hoytech::error("Uint64String key too short to compare");
+
+    uint64_t ai, bi;
+    memcpy(&ai, (char*)a->mv_data, 8);
+    memcpy(&bi, (char*)b->mv_data, 8);
+
+    if (ai < bi) return -1;
+    else if (ai > bi) return 1;
+
+    MDB_val a2 = *a, b2 = *b;
+    a2.mv_size -= 8;
+    b2.mv_size -= 8;
+    a2.mv_data = (char*)a2.mv_data + 8;
+    b2.mv_data = (char*)b2.mv_data + 8;
+
+    return mdb_cmp_memn(&a2, &b2);
+}
+
+inline std::string makeKey_Uint64String(std::string_view s, uint64_t n) {
+    return std::string(lmdb::to_sv<uint64_t>(n)) + std::string(s);
+}
+
+struct ParsedKey_Uint64String {
+    uint64_t n;
+    std::string_view s;
+
+    ParsedKey_Uint64String(std::string_view k) {
+        if (k.size() < 8) throw hoytech::error("Uint64String key too short to parse");
+        n = lmdb::from_sv<uint64_t>(k.substr(0, 8));
+        s = k.substr(8);
+    }
+};
+
 // Uint64Uint64
 
 inline int lmdb_comparator__Uint64Uint64(const MDB_val *a, const MDB_val *b) {
