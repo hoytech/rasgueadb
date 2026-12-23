@@ -83,7 +83,7 @@ inline int lmdb_comparator__Uint64String(const MDB_val *a, const MDB_val *b) {
     return mdb_cmp_memn(&a2, &b2);
 }
 
-inline std::string makeKey_Uint64String(std::string_view s, uint64_t n) {
+inline std::string makeKey_Uint64String(uint64_t n, std::string_view s) {
     return std::string(lmdb::to_sv<uint64_t>(n)) + std::string(s);
 }
 
